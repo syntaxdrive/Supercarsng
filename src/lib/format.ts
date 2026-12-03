@@ -6,32 +6,34 @@ import type {
 } from '../types/supercars';
 
 export function formatAskingPrice(
-  price: number,
+  price?: number,
   currency: 'NGN' | 'USD' = 'NGN',
   priceType: PriceType = 'fixed'
 ): string {
-  if (priceType === 'price_on_request' || price <= 0) {
+  const numericPrice = typeof price === 'number' && Number.isFinite(price) ? price : 0;
+  if (priceType === 'price_on_request' || numericPrice <= 0) {
     return 'Price on Request';
   }
   const formatted =
     currency === 'NGN'
-      ? `₦${Math.round(price).toLocaleString('en-NG')}`
-      : `$${Math.round(price).toLocaleString('en-US')}`;
+      ? `₦${Math.round(numericPrice).toLocaleString('en-NG')}`
+      : `$${Math.round(numericPrice).toLocaleString('en-US')}`;
   return priceType === 'negotiable' ? `${formatted} (Negotiable)` : formatted;
 }
 
-export function formatCompactNgn(price: number): string {
-  if (price <= 0) return 'On Request';
-  if (price >= 1_000_000_000) {
-    return `₦${(price / 1_000_000_000).toFixed(2)}B`;
+export function formatCompactNgn(price?: number): string {
+  const numericPrice = typeof price === 'number' && Number.isFinite(price) ? price : 0;
+  if (numericPrice <= 0) return 'On Request';
+  if (numericPrice >= 1_000_000_000) {
+    return `₦${(numericPrice / 1_000_000_000).toFixed(2)}B`;
   }
-  if (price >= 1_000_000) {
-    return `₦${Math.round(price / 1_000_000)}M`;
+  if (numericPrice >= 1_000_000) {
+    return `₦${Math.round(numericPrice / 1_000_000)}M`;
   }
-  return `₦${price.toLocaleString('en-NG')}`;
+  return `₦${numericPrice.toLocaleString('en-NG')}`;
 }
 
-export function formatConditionLabel(condition: VehicleCondition): string {
+export function formatConditionLabel(condition?: VehicleCondition): string {
   switch (condition) {
     case 'brand_new':
       return 'Brand New';
@@ -39,10 +41,12 @@ export function formatConditionLabel(condition: VehicleCondition): string {
       return 'Foreign Used';
     case 'nigeria_used':
       return 'Nigerian Used';
+    default:
+      return 'Verified Spec';
   }
 }
 
-export function formatAvailabilityLabel(status: AvailabilityStatus): string {
+export function formatAvailabilityLabel(status?: AvailabilityStatus): string {
   switch (status) {
     case 'available':
       return 'Available';
@@ -52,6 +56,8 @@ export function formatAvailabilityLabel(status: AvailabilityStatus): string {
       return 'Sold';
     case 'unavailable':
       return 'Unavailable';
+    default:
+      return 'Available';
   }
 }
 
@@ -67,16 +73,19 @@ export function formatVerificationLabel(type: VerificationType): string {
       return 'Customs & Title Papers Checked';
     case 'physical_inspection':
       return 'Physical Inspection Completed';
+    default:
+      return 'Verification Check';
   }
 }
 
-export function formatMileage(mileageKm: number): string {
-  if (mileageKm <= 50) return 'Delivery mileage';
-  return `${mileageKm.toLocaleString('en-NG')} km`;
+export function formatMileage(mileageKm?: number): string {
+  const numericMileage = typeof mileageKm === 'number' && Number.isFinite(mileageKm) ? mileageKm : 0;
+  if (numericMileage <= 50) return 'Delivery mileage';
+  return `${numericMileage.toLocaleString('en-NG')} km`;
 }
 
 export function slugify(input: string): string {
-  return input
+  return (input || '')
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, '-')

@@ -1,25 +1,65 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-canvas: #ffffff;
+  --bg-surface: #fafafa;
+  --bg-surface-alt: #f3f4f6;
+  --ink-primary: #0d0e10;
+  --ink-secondary: #585c65;
+  --border-hairline: rgba(13, 14, 16, 0.11);
+  --border-strong: rgba(13, 14, 16, 0.24);
+  --cta-bg: #0d0e10;
+  --cta-ink: #ffffff;
+  --accent-ember: #f4511e;
+  --accent-ember-hover: #d84315;
+}
+
+html.dark {
+  --bg-canvas: #0a0a0b;
+  --bg-surface: #141518;
+  --bg-surface-alt: #0f1013;
+  --ink-primary: #ffffff;
+  --ink-secondary: #a8adb5;
+  --border-hairline: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.28);
+  --cta-bg: #ffffff;
+  --cta-ink: #0a0a0b;
+  --accent-ember: #ff5722;
+  --accent-ember-hover: #ff7043;
+}
 
 @theme {
-  --color-obsidian: #0A0A0B;
-  --color-charcoal: #17191C;
-  --color-silver: #B9BDC3;
-  --color-ivory: #F5F5F3;
-  --font-display: "Cormorant Garamond", Georgia, serif;
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-surface-alt: var(--bg-surface-alt);
+  --color-ink: var(--ink-primary);
+  --color-muted: var(--ink-secondary);
+  --color-ember: var(--accent-ember);
+  --color-ember-hover: var(--accent-ember-hover);
+  --color-cta-bg: var(--cta-bg);
+  --color-cta-ink: var(--cta-ink);
+  --color-obsidian: #0a0a0b;
+  --color-charcoal: #141518;
+  --color-silver: #a8adb5;
+  --color-ivory: #ffffff;
+  --font-display: "Archivo", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #0A0A0B;
-    color: #F5F5F3;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
     scroll-behavior: smooth;
   }
 
   h1, h2, .font-editorial {
     font-family: var(--font-display);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
   }
 
   .tabular-nums {

@@ -107,6 +107,8 @@ export interface VehicleListing {
   state: string;
   city: string;
   imageUrls: string[];
+  walkaroundFrames?: string[];
+  cabinFrames?: string[];
   listingStatus: ListingStatus;
   availabilityStatus: AvailabilityStatus;
   moderationStatus: ModerationStatus;

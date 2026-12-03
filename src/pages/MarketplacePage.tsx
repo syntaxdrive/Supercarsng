@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { VehicleCard } from '../components/vehicles/VehicleCard';
+import { getSiteOrigin, usePageSeo } from '../lib/seo';
 import { fetchPublishedListings } from '../services/marketplaceService';
 import type { VehicleCategory, VehicleCondition, VehicleListing } from '../types/supercars';
 
@@ -115,6 +116,44 @@ export function MarketplacePage() {
     sortBy,
   ]);
 
+  const marketplaceJsonLd = useMemo(() => {
+    const origin = getSiteOrigin();
+    return {
+      '@type': 'CollectionPage',
+      name: make
+        ? `${make} Cars for Sale in Nigeria | Supercars.ng`
+        : category
+        ? `${category} Inventory in Nigeria | Supercars.ng`
+        : 'Luxury & Exotic Cars for Sale in Nigeria | Supercars.ng',
+      url: `${origin}/cars`,
+      mainEntity: {
+        '@type': 'ItemList',
+        numberOfItems: filtered.length,
+        itemListElement: filtered.slice(0, 12).map((item, idx) => ({
+          '@type': 'ListItem',
+          position: idx + 1,
+          url: `${origin}/cars/${item.slug}`,
+          name: item.title,
+        })),
+      },
+    };
+  }, [filtered, make, category]);
+
+  usePageSeo({
+    title: make
+      ? `${make} for Sale in Nigeria | Supercars.ng`
+      : category
+      ? `${category} Cars in Lagos & Abuja | Supercars.ng`
+      : 'Luxury & Exotic Cars for Sale in Nigeria | Supercars.ng',
+    description:
+      'Browse verified luxury, exotic, and executive automobiles for sale in Lagos and Abuja with transparent NGN asking prices and inspection records.',
+    canonicalPath: '/cars',
+    ogImage: '/og-cover.jpg',
+    keywords:
+      'buy luxury cars Nigeria, exotic cars for sale Lagos, Abuja supercars inventory, Mercedes G63 price Nigeria, Porsche 911 Lagos',
+    jsonLd: marketplaceJsonLd,
+  });
+
   const resetFilters = () => {
     setQueryText('');
     setCategory('');
@@ -131,46 +170,46 @@ export function MarketplacePage() {
   };
 
   return (
-    <div className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 lg:px-8">
-      <div className="border-b border-[#B9BDC3]/15 pb-8">
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#B9BDC3]">
-          Premium Vehicle Marketplace
+    <div className="w-full px-4 py-12 sm:px-8 lg:px-12 xl:px-16">
+      <div className="border-b border-muted/15 pb-8">
+        <p className="font-mono text-xs font-medium text-ember">
+          Inventory · Lagos &amp; Abuja
         </p>
         <div className="mt-2 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <h1 className="text-4xl font-semibold tracking-tight text-[#F5F5F3]">
+          <h1 className="text-4xl font-bold tracking-tight text-ink">
             Curated Nigerian Inventory
           </h1>
-          <p className="text-xs text-[#B9BDC3] tabular-nums">
+          <p className="text-xs text-muted tabular-nums">
             {filtered.length} {filtered.length === 1 ? 'vehicle' : 'vehicles'} available · Prices shown in NGN unless marked On Request
           </p>
         </div>
       </div>
 
       {/* Filter Toolbar */}
-      <div className="mt-8 rounded-sm border border-[#B9BDC3]/15 bg-[#17191C] p-5">
+      <div className="mt-8 rounded-sm border border-muted/15 bg-surface p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#B9BDC3]" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <input
               type="text"
               value={queryText}
               onChange={(e) => setQueryText(e.target.value)}
               placeholder="Search manufacturer, model, title, or city..."
               aria-label="Search marketplace inventory"
-              className="h-11 w-full rounded-sm border border-[#B9BDC3]/20 bg-[#0A0A0B] pl-10 pr-4 text-sm text-[#F5F5F3] placeholder:text-[#B9BDC3]/50 focus:border-[#F5F5F3] focus:outline-none"
+              className="h-11 w-full rounded-sm border border-muted/25 bg-canvas pl-10 pr-4 text-sm text-ink placeholder:text-muted/60 focus:border-ember focus:outline-none"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-2 text-xs text-[#B9BDC3]">
-              <SlidersHorizontal className="h-4 w-4" />
+            <div className="flex items-center gap-2 text-xs text-muted">
+              <SlidersHorizontal className="h-4 w-4 text-ember" />
               <span>Sort</span>
             </div>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
               aria-label="Sort listings"
-              className="h-11 rounded-sm border border-[#B9BDC3]/20 bg-[#0A0A0B] px-3 text-sm text-[#F5F5F3] focus:border-[#F5F5F3] focus:outline-none"
+              className="h-11 rounded-sm border border-muted/25 bg-canvas px-3 text-sm text-ink focus:border-ember focus:outline-none"
             >
               <option value="newest">Newest Listed</option>
               <option value="price_asc">Price: Low to High</option>
@@ -181,7 +220,7 @@ export function MarketplacePage() {
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex h-11 items-center gap-1.5 rounded-sm border border-[#B9BDC3]/20 px-3.5 text-xs font-medium text-[#B9BDC3] transition-colors hover:border-[#F5F5F3] hover:text-[#F5F5F3]"
+              className="inline-flex h-11 items-center gap-1.5 rounded-sm border border-muted/25 px-3.5 text-xs font-medium text-muted transition-colors hover:border-ember hover:text-ember"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Reset
@@ -194,7 +233,7 @@ export function MarketplacePage() {
             value={category}
             onChange={(e) => setCategory(e.target.value)}
             aria-label="Filter by category"
-            className="h-10 rounded-sm border border-[#B9BDC3]/15 bg-[#0A0A0B] px-3 text-xs text-[#F5F5F3]"
+            className="h-10 rounded-sm border border-muted/20 bg-canvas px-3 text-xs text-ink"
           >
             <option value="">All Categories</option>
             {ALL_CATEGORIES.map((c) => (
@@ -208,7 +247,7 @@ export function MarketplacePage() {
             value={make}
             onChange={(e) => setMake(e.target.value)}
             aria-label="Filter by manufacturer"
-            className="h-10 rounded-sm border border-[#B9BDC3]/15 bg-[#0A0A0B] px-3 text-xs text-[#F5F5F3]"
+            className="h-10 rounded-sm border border-muted/20 bg-canvas px-3 text-xs text-ink"
           >
             <option value="">All Manufacturers</option>
             {uniqueMakes.map((m) => (
@@ -222,7 +261,7 @@ export function MarketplacePage() {
             value={condition}
             onChange={(e) => setCondition(e.target.value)}
             aria-label="Filter by condition"
-            className="h-10 rounded-sm border border-[#B9BDC3]/15 bg-[#0A0A0B] px-3 text-xs text-[#F5F5F3]"
+            className="h-10 rounded-sm border border-muted/20 bg-canvas px-3 text-xs text-ink"
           >
             <option value="">Any Condition</option>
             <option value="brand_new">Brand New</option>
@@ -234,7 +273,7 @@ export function MarketplacePage() {
             value={stateFilter}
             onChange={(e) => setStateFilter(e.target.value)}
             aria-label="Filter by state"
-            className="h-10 rounded-sm border border-[#B9BDC3]/15 bg-[#0A0A0B] px-3 text-xs text-[#F5F5F3]"
+            className="h-10 rounded-sm border border-muted/20 bg-canvas px-3 text-xs text-ink"
           >
             <option value="">All States</option>
             {uniqueStates.map((s) => (
@@ -248,7 +287,7 @@ export function MarketplacePage() {
             value={bodyType}
             onChange={(e) => setBodyType(e.target.value)}
             aria-label="Filter by body type"
-            className="h-10 rounded-sm border border-[#B9BDC3]/15 bg-[#0A0A0B] px-3 text-xs text-[#F5F5F3]"
+            className="h-10 rounded-sm border border-muted/20 bg-canvas px-3 text-xs text-ink"
           >
             <option value="">All Body Types</option>
             {uniqueBodies.map((b) => (
@@ -262,7 +301,7 @@ export function MarketplacePage() {
             value={transmission}
             onChange={(e) => setTransmission(e.target.value)}
             aria-label="Filter by transmission"
-            className="h-10 rounded-sm border border-[#B9BDC3]/15 bg-[#0A0A0B] px-3 text-xs text-[#F5F5F3]"
+            className="h-10 rounded-sm border border-muted/20 bg-canvas px-3 text-xs text-ink"
           >
             <option value="">Any Transmission</option>
             {uniqueTransmissions.map((t) => (
@@ -276,7 +315,7 @@ export function MarketplacePage() {
             value={fuelType}
             onChange={(e) => setFuelType(e.target.value)}
             aria-label="Filter by fuel type"
-            className="h-10 rounded-sm border border-[#B9BDC3]/15 bg-[#0A0A0B] px-3 text-xs text-[#F5F5F3]"
+            className="h-10 rounded-sm border border-muted/20 bg-canvas px-3 text-xs text-ink"
           >
             <option value="">Any Fuel Type</option>
             {uniqueFuels.map((f) => (
@@ -290,7 +329,7 @@ export function MarketplacePage() {
             value={minYear}
             onChange={(e) => setMinYear(e.target.value)}
             aria-label="Filter by minimum year"
-            className="h-10 rounded-sm border border-[#B9BDC3]/15 bg-[#0A0A0B] px-3 text-xs text-[#F5F5F3]"
+            className="h-10 rounded-sm border border-muted/20 bg-canvas px-3 text-xs text-ink"
           >
             <option value="">Min Year (Any)</option>
             <option value="2024">2024 or newer</option>
@@ -303,7 +342,7 @@ export function MarketplacePage() {
             value={maxPriceMillions}
             onChange={(e) => setMaxPriceMillions(e.target.value)}
             aria-label="Filter by maximum asking price"
-            className="h-10 rounded-sm border border-[#B9BDC3]/15 bg-[#0A0A0B] px-3 text-xs text-[#F5F5F3]"
+            className="h-10 rounded-sm border border-muted/20 bg-canvas px-3 text-xs text-ink"
           >
             <option value="">Max Price (Any)</option>
             <option value="300">Up to ₦300M</option>
@@ -316,7 +355,7 @@ export function MarketplacePage() {
             value={maxMileage}
             onChange={(e) => setMaxMileage(e.target.value)}
             aria-label="Filter by maximum mileage"
-            className="h-10 rounded-sm border border-[#B9BDC3]/15 bg-[#0A0A0B] px-3 text-xs text-[#F5F5F3]"
+            className="h-10 rounded-sm border border-muted/20 bg-canvas px-3 text-xs text-ink"
           >
             <option value="">Max Mileage (Any)</option>
             <option value="1000">Under 1,000 km</option>
@@ -332,22 +371,22 @@ export function MarketplacePage() {
           {[1, 2, 3, 4, 5, 6].map((n) => (
             <div
               key={n}
-              className="h-[380px] animate-pulse rounded-sm border border-[#B9BDC3]/10 bg-[#17191C]"
+              className="h-[380px] animate-pulse rounded-sm border border-muted/15 bg-surface"
             />
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="mt-12 rounded-sm border border-[#B9BDC3]/15 bg-[#17191C] p-12 text-center">
-          <h2 className="text-2xl font-semibold text-[#F5F5F3]">
+        <div className="mt-12 rounded-sm border border-muted/15 bg-surface p-12 text-center">
+          <h2 className="text-2xl font-semibold text-ink">
             No matching vehicles found
           </h2>
-          <p className="mt-2 text-sm text-[#B9BDC3]">
+          <p className="mt-2 text-sm text-muted">
             Try clearing a filter or searching across all Nigerian locations.
           </p>
           <button
             type="button"
             onClick={resetFilters}
-            className="mt-5 inline-flex h-11 items-center rounded-sm bg-[#F5F5F3] px-5 text-xs font-semibold text-[#0A0A0B]"
+            className="mt-5 inline-flex h-11 items-center rounded-sm bg-ember px-5 text-xs font-semibold text-white hover:bg-ember-hover"
           >
             Reset All Filters
           </button>

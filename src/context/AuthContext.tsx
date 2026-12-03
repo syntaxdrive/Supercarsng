@@ -23,6 +23,7 @@ import {
   db,
   googleProvider,
   handleFirestoreError,
+  isFirebaseConfigured,
 } from '../lib/firebase';
 import type { UserProfile } from '../types/supercars';
 
@@ -30,7 +31,11 @@ interface AuthContextValue {
   user: User | null;
   profile: UserProfile | null;
   loading: boolean;
+  authBusy: boolean;
+  authError: string | null;
+  clearAuthError: () => void;
   isAdmin: boolean;
+  isConfigured: boolean;
   savedListingIds: string[];
   signInWithGoogle: () => Promise<User | null>;
   signOutUser: () => Promise<void>;
@@ -39,14 +44,52 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+function formatAuthError(error: unknown): string {
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code?: unknown }).code)
+      : '';
+  const hostname = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
+
+  switch (code) {
+    case 'auth/popup-blocked':
+      return 'Sign-in popup was blocked by your browser. Please allow popups for this site and try again.';
+    case 'auth/popup-closed-by-user':
+    case 'auth/cancelled-popup-request':
+      return 'Google sign-in popup was closed before finishing. Click Sign in again to complete login.';
+    case 'auth/unauthorized-domain':
+      return `Domain "${hostname}" is not authorized in Firebase Authentication. Add it under Authentication → Settings → Authorized domains.`;
+    case 'auth/operation-not-allowed':
+    case 'auth/configuration-not-found':
+      return 'Google Sign-In is not enabled for this Firebase project. Enable Google under Authentication → Sign-in method.';
+    case 'auth/invalid-api-key':
+    case 'auth/api-key-not-valid.-please-pass-a-valid-api-key.':
+    case 'auth/app-not-authorized':
+      return 'The Firebase API key or App ID does not match an active Firebase Authentication configuration. Check your Firebase Web App credentials.';
+    case 'auth/network-request-failed':
+      return 'Network error while contacting Google Authentication. Check your connection and retry.';
+    default:
+      return error instanceof Error
+        ? error.message
+        : 'Unable to complete Google Sign-In. Please try again.';
+  }
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [savedListingIds, setSavedListingIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!auth || !db) {
+      setLoading(false);
+      return;
+    }
+
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       setUser(firebaseUser);
       if (!firebaseUser) {
@@ -56,6 +99,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setLoading(false);
         return;
       }
+
+      setAuthError(null);
 
       const isBootstrappedAdmin =
         Boolean(firebaseUser.emailVerified) &&
@@ -71,7 +116,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       setIsAdmin(isBootstrappedAdmin || adminDocExists);
 
-      const profilePath = `profiles/${firebaseUser.uid}`;
       try {
         const profileRef = doc(db, 'profiles', firebaseUser.uid);
         const snap = await getDoc(profileRef);
@@ -80,9 +124,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         } else if (firebaseUser.emailVerified) {
           const newProfile: UserProfile = {
             uid: firebaseUser.uid,
-            fullName: firebaseUser.displayName || 'Supercars.ng Member',
-            email: firebaseUser.email || '',
-            avatarUrl: firebaseUser.photoURL || '',
+            fullName: (firebaseUser.displayName || 'Supercars.ng Member').slice(0, 120),
+            email: (firebaseUser.email || '').slice(0, 180),
+            avatarUrl: (firebaseUser.photoURL || '').slice(0, 500),
             role: 'customer',
             status: 'active',
           };
@@ -94,10 +138,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setProfile(newProfile);
         }
       } catch (error) {
-        console.error('Profile sync warning:', error);
-        if (error instanceof Error && error.message.includes('Missing or insufficient permissions')) {
-          handleFirestoreError(error, OperationType.GET, profilePath);
-        }
+        console.warn('Profile sync warning:', error);
       } finally {
         setLoading(false);
       }
@@ -107,7 +148,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!user) {
+    if (!user || !db) {
       setSavedListingIds([]);
       return;
     }
@@ -131,21 +172,43 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => unsubscribe();
   }, [user]);
 
+  const clearAuthError = () => setAuthError(null);
+
   const signInWithGoogle = async (): Promise<User | null> => {
-    const result = await signInWithPopup(auth, googleProvider);
-    return result.user;
+    if (!auth) {
+      const msg = 'Firebase authentication is not configured yet.';
+      setAuthError(msg);
+      return null;
+    }
+    setAuthError(null);
+    setAuthBusy(true);
+    try {
+      const result = await signInWithPopup(auth, googleProvider);
+      return result.user;
+    } catch (error) {
+      const msg = formatAuthError(error);
+      console.warn('Google sign-in notice:', msg, error);
+      setAuthError(msg);
+      return null;
+    } finally {
+      setAuthBusy(false);
+    }
   };
 
   const signOutUser = async (): Promise<void> => {
+    if (!auth) return;
+    setAuthError(null);
     await signOut(auth);
   };
 
   const toggleSaveListing = async (listingId: string): Promise<boolean> => {
-    if (!user) {
-      await signInWithGoogle();
-      return false;
+    if (!auth || !db) return false;
+    let activeUser = user;
+    if (!activeUser) {
+      activeUser = await signInWithGoogle();
+      if (!activeUser) return false;
     }
-    const savedId = `${user.uid}_${listingId}`;
+    const savedId = `${activeUser.uid}_${listingId}`;
     const docRef = doc(db, 'saved_listings', savedId);
     const isCurrentlySaved = savedListingIds.includes(listingId);
 
@@ -156,18 +219,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       } else {
         await setDoc(docRef, {
           id: savedId,
-          profileId: user.uid,
+          profileId: activeUser.uid,
           listingId,
           createdAt: serverTimestamp(),
         });
         return true;
       }
     } catch (error) {
-      handleFirestoreError(
-        error,
-        isCurrentlySaved ? OperationType.DELETE : OperationType.CREATE,
-        `saved_listings/${savedId}`
-      );
+      try {
+        handleFirestoreError(
+          error,
+          isCurrentlySaved ? OperationType.DELETE : OperationType.CREATE,
+          `saved_listings/${savedId}`
+        );
+      } catch {
+        setAuthError('Unable to update saved vehicles right now. Please try again.');
+        return isCurrentlySaved;
+      }
     }
   };
 
@@ -177,7 +245,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         user,
         profile,
         loading,
+        authBusy,
+        authError,
+        clearAuthError,
         isAdmin,
+        isConfigured: isFirebaseConfigured,
         savedListingIds,
         signInWithGoogle,
         signOutUser,

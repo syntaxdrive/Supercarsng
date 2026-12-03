@@ -125,6 +125,17 @@ export const SEED_LISTINGS: VehicleListing[] = [
       '/src/assets/images/hero_lagos_supercar_1794813252054.jpg',
       '/src/assets/images/journal_cockpit_showroom_1794813253671.jpg',
     ],
+    walkaroundFrames: [
+      '/src/assets/images/studio_360_front_1794820022723.jpg',
+      '/src/assets/images/studio_360_front_34_1794820020059.jpg',
+      '/src/assets/images/studio_360_side_1794820019966.jpg',
+      '/src/assets/images/studio_360_rear_34_1794820021055.jpg',
+      '/src/assets/images/studio_360_rear_1794820021428.jpg',
+    ],
+    cabinFrames: [
+      '/src/assets/images/studio_360_interior_cockpit_1794820022887.jpg',
+      '/src/assets/images/journal_cockpit_showroom_1794813253671.jpg',
+    ],
     listingStatus: 'published',
     availabilityStatus: 'available',
     moderationStatus: 'approved',

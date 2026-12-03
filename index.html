@@ -3,26 +3,72 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Supercars.ng — The Art of Exceptional Automobiles</title>
-    <meta name="description" content="Nigeria-focused premium automotive marketplace, discovery platform, and editorial brand connecting buyers with verified luxury and exotic vehicles." />
-    <meta property="og:title" content="Supercars.ng — The Art of Exceptional Automobiles" />
-    <meta property="og:description" content="Discover verified exotic, luxury, executive, and performance automobiles across Lagos, Abuja, and Nigeria." />
+    <title>Supercars.ng — Luxury &amp; Exotic Cars in Nigeria</title>
+    <meta name="description" content="Discover verified exotic, luxury, and executive automobiles across Lagos and Abuja. Browse NGN listings, trusted dealerships, and Nigeria car guides." />
+    <meta name="keywords" content="supercars Nigeria, luxury cars Lagos, exotic cars Abuja, Porsche 911 Nigeria, Mercedes G63 Lagos, Range Rover SV Abuja, verified car dealers Nigeria" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#0a0a0b" />
+    <link rel="canonical" href="https://supercars.ng/" />
+
+    <meta property="og:site_name" content="Supercars.ng" />
+    <meta property="og:locale" content="en_NG" />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://supercars.ng/" />
+    <meta property="og:title" content="Supercars.ng — Luxury &amp; Exotic Cars in Nigeria" />
+    <meta property="og:description" content="Discover verified exotic, luxury, and executive automobiles across Lagos and Abuja. Browse NGN listings, trusted dealerships, and Nigeria car guides." />
+    <meta property="og:image" content="https://supercars.ng/og-cover.jpg" />
+    <meta property="og:image:alt" content="Obsidian Porsche 911 GT3 showcased on Supercars.ng in Ikoyi, Lagos" />
+
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Supercars.ng — Luxury &amp; Exotic Cars in Nigeria" />
+    <meta name="twitter:description" content="Discover verified exotic, luxury, and executive automobiles across Lagos and Abuja. Browse NGN listings, trusted dealerships, and Nigeria car guides." />
+    <meta name="twitter:image" content="https://supercars.ng/og-cover.jpg" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <script type="application/ld+json">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <script id="supercars-seo-jsonld" type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "Supercars.ng",
-        "url": "https://supercars.ng",
-        "description": "Nigeria-focused premium automotive discovery, marketplace and editorial platform."
+        "@graph": [
+          {
+            "@type": "Organization",
+            "name": "Supercars.ng",
+            "url": "https://supercars.ng",
+            "logo": "https://supercars.ng/og-cover.jpg",
+            "description": "Nigeria-focused luxury and exotic automotive marketplace, marque discovery catalogue, and editorial journal.",
+            "areaServed": {
+              "@type": "Country",
+              "name": "Nigeria"
+            }
+          },
+          {
+            "@type": "WebSite",
+            "name": "Supercars.ng",
+            "url": "https://supercars.ng",
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": "https://supercars.ng/cars?q={search_term_string}",
+              "query-input": "required name=search_term_string"
+            }
+          }
+        ]
       }
     </script>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('supercars-theme');
+          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+          document.documentElement.style.colorScheme = theme;
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
   </head>
-  <body class="bg-[#0A0A0B] text-[#F5F5F3] antialiased selection:bg-[#F5F5F3] selection:text-[#0A0A0B]">
+  <body class="bg-canvas text-ink antialiased selection:bg-ember selection:text-white transition-colors duration-200">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

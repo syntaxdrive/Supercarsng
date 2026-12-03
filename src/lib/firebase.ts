@@ -1,12 +1,79 @@
-import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider } from 'firebase/auth';
-import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
-import firebaseConfig from '../../firebase-applet-config.json';
+import { FirebaseApp, initializeApp } from 'firebase/app';
+import { Auth, GoogleAuthProvider, getAuth } from 'firebase/auth';
+import { Firestore, doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 
-const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
-export const auth = getAuth(app);
+interface FirebaseAppletConfig {
+  projectId: string;
+  appId: string;
+  apiKey: string;
+  authDomain: string;
+  firestoreDatabaseId?: string;
+  storageBucket?: string;
+  messagingSenderId?: string;
+}
+
+declare const __SC_FIREBASE_ENV__: Partial<FirebaseAppletConfig> | undefined;
+
+const clean = (val?: string) => (val || '').trim().replace(/^["']|["']$/g, '');
+
+const localConfigs = import.meta.glob(
+  ['/firebase-applet-config.json', '../../firebase-applet-config.json'],
+  { eager: true }
+) as Record<string, { default: FirebaseAppletConfig } | FirebaseAppletConfig>;
+
+const rawLocalConfig = Object.values(localConfigs)[0];
+const localConfig = (rawLocalConfig && 'default' in rawLocalConfig
+  ? rawLocalConfig.default
+  : rawLocalConfig) as FirebaseAppletConfig | undefined;
+const injectedEnv = typeof __SC_FIREBASE_ENV__ !== 'undefined' ? __SC_FIREBASE_ENV__ : undefined;
+
+const envProjectId = clean(import.meta.env.VITE_FIREBASE_PROJECT_ID || injectedEnv?.projectId);
+const envConfig: FirebaseAppletConfig = {
+  apiKey: clean(import.meta.env.VITE_FIREBASE_API_KEY || injectedEnv?.apiKey),
+  authDomain:
+    clean(import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || injectedEnv?.authDomain) ||
+    (envProjectId ? `${envProjectId}.firebaseapp.com` : ''),
+  projectId: envProjectId,
+  storageBucket:
+    clean(import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || injectedEnv?.storageBucket) ||
+    (envProjectId ? `${envProjectId}.firebasestorage.app` : ''),
+  messagingSenderId: clean(
+    import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || injectedEnv?.messagingSenderId
+  ),
+  appId: clean(import.meta.env.VITE_FIREBASE_APP_ID || injectedEnv?.appId),
+  firestoreDatabaseId:
+    clean(
+      import.meta.env.VITE_FIREBASE_FIRESTORE_DATABASE_ID || injectedEnv?.firestoreDatabaseId
+    ) || '(default)',
+};
+
+const firebaseConfig: FirebaseAppletConfig = localConfig || envConfig;
+
+export const isFirebaseConfigured = Boolean(
+  firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId
+);
+
+let appInstance: FirebaseApp | null = null;
+let dbInstance: Firestore | null = null;
+let authInstance: Auth | null = null;
+
+if (isFirebaseConfigured) {
+  try {
+    appInstance = initializeApp(firebaseConfig);
+    dbInstance =
+      firebaseConfig.firestoreDatabaseId && firebaseConfig.firestoreDatabaseId !== '(default)'
+        ? getFirestore(appInstance, firebaseConfig.firestoreDatabaseId)
+        : getFirestore(appInstance);
+    authInstance = getAuth(appInstance);
+  } catch (err) {
+    console.warn('Firebase initialization skipped:', err);
+  }
+}
+
+export const db = dbInstance as Firestore;
+export const auth = authInstance as Auth | null;
 export const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 export const ADMIN_EMAIL = 'oyasordaniel@gmail.com';
 
@@ -44,13 +111,13 @@ export function handleFirestoreError(
   const errInfo: FirestoreErrorInfo = {
     error: error instanceof Error ? error.message : String(error),
     authInfo: {
-      userId: auth.currentUser?.uid ?? null,
-      email: auth.currentUser?.email ?? null,
-      emailVerified: auth.currentUser?.emailVerified ?? null,
-      isAnonymous: auth.currentUser?.isAnonymous ?? null,
-      tenantId: auth.currentUser?.tenantId ?? null,
+      userId: authInstance?.currentUser?.uid ?? null,
+      email: authInstance?.currentUser?.email ?? null,
+      emailVerified: authInstance?.currentUser?.emailVerified ?? null,
+      isAnonymous: authInstance?.currentUser?.isAnonymous ?? null,
+      tenantId: authInstance?.currentUser?.tenantId ?? null,
       providerInfo:
-        auth.currentUser?.providerData?.map((provider) => ({
+        authInstance?.currentUser?.providerData?.map((provider) => ({
           providerId: provider.providerId,
           email: provider.email,
         })) || [],
@@ -63,8 +130,9 @@ export function handleFirestoreError(
 }
 
 async function testConnection() {
+  if (!dbInstance) return;
   try {
-    await getDocFromServer(doc(db, 'test', 'connection'));
+    await getDocFromServer(doc(dbInstance, 'test', 'connection'));
   } catch (error) {
     if (error instanceof Error && error.message.includes('the client is offline')) {
       console.error('Please check your Firebase configuration.');

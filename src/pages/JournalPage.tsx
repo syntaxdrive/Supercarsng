@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ResilientImage } from '../components/vehicles/ResilientImage';
 import { VehicleCard } from '../components/vehicles/VehicleCard';
 import { formatDateDisplay } from '../lib/format';
+import { getSiteOrigin, resolveAbsoluteSeoUrl, usePageSeo } from '../lib/seo';
 import { fetchPublishedArticles, fetchPublishedListings } from '../services/marketplaceService';
 import type { Article, ArticleCategory, VehicleListing } from '../types/supercars';
 
@@ -48,22 +49,85 @@ export function JournalPage() {
     [articles, slug]
   );
 
+  const journalSeo = useMemo(() => {
+    const origin = getSiteOrigin();
+    if (slug && currentArticle) {
+      const articleUrl = `${origin}/journal/${currentArticle.slug}`;
+      return {
+        title: `${currentArticle.title} | Supercars.ng Journal`,
+        description: currentArticle.excerpt,
+        canonicalPath: `/journal/${currentArticle.slug}`,
+        ogType: 'article' as const,
+        ogImage: currentArticle.featuredImageUrl,
+        noIndex: false,
+        jsonLd: [
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: origin },
+              { '@type': 'ListItem', position: 2, name: 'Journal', item: `${origin}/journal` },
+              { '@type': 'ListItem', position: 3, name: currentArticle.title, item: articleUrl },
+            ],
+          },
+          {
+            '@type': 'NewsArticle',
+            headline: currentArticle.title,
+            description: currentArticle.excerpt,
+            image: [resolveAbsoluteSeoUrl(currentArticle.featuredImageUrl)],
+            datePublished: currentArticle.publishedAt,
+            dateModified: currentArticle.updatedAt || currentArticle.publishedAt,
+            author: {
+              '@type': 'Person',
+              name: currentArticle.authorName,
+            },
+            publisher: {
+              '@type': 'Organization',
+              name: 'Supercars.ng',
+              logo: {
+                '@type': 'ImageObject',
+                url: resolveAbsoluteSeoUrl('/og-cover.jpg'),
+              },
+            },
+            mainEntityOfPage: articleUrl,
+          },
+        ],
+      };
+    }
+
+    return {
+      title: 'Automotive Journal & Nigeria Car Guides | Supercars.ng',
+      description:
+        'Nigeria-focused luxury car reviews, customs & landed-cost intelligence, ownership economics, and pre-purchase inspection guides.',
+      canonicalPath: slug ? undefined : '/journal',
+      ogType: 'website' as const,
+      ogImage: '/og-cover.jpg',
+      noIndex: Boolean(slug && !loading && !currentArticle),
+      jsonLd: {
+        '@type': 'Blog',
+        name: 'The Supercars.ng Automotive Journal',
+        url: `${origin}/journal`,
+      },
+    };
+  }, [slug, currentArticle, loading]);
+
+  usePageSeo(journalSeo);
+
   // Article Detail View (/journal/:slug)
   if (slug) {
     if (loading) {
       return (
-        <div className="mx-auto max-w-4xl px-4 py-16">
-          <div className="h-96 animate-pulse rounded-sm bg-[#17191C]" />
+        <div className="w-full px-4 py-16 sm:px-8 lg:px-12 xl:px-16">
+          <div className="h-96 animate-pulse rounded-sm bg-surface" />
         </div>
       );
     }
     if (!currentArticle) {
       return (
-        <div className="mx-auto max-w-4xl px-4 py-20 text-center">
-          <h1 className="text-3xl font-semibold text-[#F5F5F3]">Article not found</h1>
+        <div className="w-full px-4 py-20 text-center sm:px-8 lg:px-12 xl:px-16">
+          <h1 className="text-3xl font-semibold text-ink">Article not found</h1>
           <Link
             to="/journal"
-            className="mt-6 inline-flex h-11 items-center rounded-sm bg-[#F5F5F3] px-5 text-xs font-semibold text-[#0A0A0B]"
+            className="mt-6 inline-flex h-11 items-center rounded-sm bg-ember px-5 text-xs font-semibold text-white hover:bg-ember-hover"
           >
             Back to Journal
           </Link>
@@ -89,12 +153,12 @@ export function JournalPage() {
     };
 
     return (
-      <article className="bg-[#F5F5F3] text-[#0A0A0B]">
-        <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+      <article className="bg-canvas text-ink">
+        <div className="w-full px-4 py-12 sm:px-8 lg:px-12 xl:px-16">
           <div className="flex items-center justify-between gap-4">
             <Link
               to="/journal"
-              className="inline-flex items-center gap-2 text-xs font-medium text-[#17191C]/70 hover:text-[#0A0A0B]"
+              className="inline-flex items-center gap-2 text-xs font-medium text-muted hover:text-ember"
             >
               <ArrowLeft className="h-4 w-4" />
               Supercars.ng Journal
@@ -102,25 +166,25 @@ export function JournalPage() {
             <button
               type="button"
               onClick={handleShare}
-              className="inline-flex h-9 items-center gap-1.5 rounded-sm border border-[#0A0A0B]/20 px-3 text-xs font-medium text-[#0A0A0B] hover:bg-[#0A0A0B] hover:text-[#F5F5F3]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-sm border border-muted/25 bg-surface px-3 text-xs font-medium text-ink transition-colors hover:border-ember hover:text-ember"
             >
-              {copied ? <Check className="h-3.5 w-3.5" /> : <Share2 className="h-3.5 w-3.5" />}
+              {copied ? <Check className="h-3.5 w-3.5 text-ember" /> : <Share2 className="h-3.5 w-3.5" />}
               {copied ? 'Link Copied' : 'Share Article'}
             </button>
           </div>
 
-          <header className="mt-8 border-b border-[#0A0A0B]/15 pb-8">
-            <p className="text-xs font-medium uppercase tracking-wider text-[#17191C]/70">
+          <header className="mt-8 border-b border-muted/15 pb-8">
+            <p className="font-mono text-xs font-medium text-ember">
               {currentArticle.category}
               {currentArticle.seriesName ? ` · ${currentArticle.seriesName}` : ''}
             </p>
-            <h1 className="mt-3 font-editorial text-4xl font-semibold leading-[1.1] text-[#0A0A0B] sm:text-5xl">
+            <h1 className="mt-3 font-editorial text-4xl font-bold leading-[1.08] text-ink sm:text-5xl">
               {currentArticle.title}
             </h1>
-            <p className="mt-4 text-lg leading-relaxed text-[#17191C]/80">
+            <p className="mt-4 text-lg leading-relaxed text-muted">
               {currentArticle.excerpt}
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#17191C]/70">
+            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
               <span>By {currentArticle.authorName}</span>
               <span aria-hidden="true">·</span>
               <span>Published {formatDateDisplay(currentArticle.publishedAt)}</span>
@@ -133,7 +197,7 @@ export function JournalPage() {
             </div>
           </header>
 
-          <div className="mt-8 aspect-[16/9] overflow-hidden rounded-sm bg-[#17191C]">
+          <div className="mt-8 aspect-[16/9] overflow-hidden rounded-sm border border-muted/15 bg-[#111214]">
             <ResilientImage
               src={currentArticle.featuredImageUrl}
               alt={currentArticle.title}
@@ -141,15 +205,15 @@ export function JournalPage() {
             />
           </div>
 
-          <div className="mt-10 space-y-6 text-base leading-[1.8] text-[#17191C]">
+          <div className="mt-10 space-y-6 text-base leading-[1.8] text-ink/90">
             {currentArticle.body.split('\n\n').map((para, idx) => (
               <p key={idx}>{para}</p>
             ))}
           </div>
 
           {relatedArticles.length > 0 && (
-            <section className="mt-14 border-t border-[#0A0A0B]/15 pt-10">
-              <h2 className="font-editorial text-2xl font-semibold text-[#0A0A0B]">
+            <section className="mt-14 border-t border-muted/15 pt-10">
+              <h2 className="font-editorial text-2xl font-semibold text-ink">
                 Further Reading
               </h2>
               <div className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2">
@@ -157,10 +221,10 @@ export function JournalPage() {
                   <Link
                     key={art.id}
                     to={`/journal/${art.slug}`}
-                    className="rounded-sm border border-[#0A0A0B]/15 bg-white/70 p-5 hover:border-[#0A0A0B]"
+                    className="rounded-sm border border-muted/15 bg-surface p-5 transition-colors hover:border-ember/50"
                   >
-                    <p className="text-xs text-[#17191C]/65">{art.category}</p>
-                    <h3 className="mt-1.5 text-lg font-semibold text-[#0A0A0B]">{art.title}</h3>
+                    <p className="text-xs font-medium text-ember">{art.category}</p>
+                    <h3 className="mt-1.5 text-lg font-semibold text-ink">{art.title}</h3>
                   </Link>
                 ))}
               </div>
@@ -169,9 +233,9 @@ export function JournalPage() {
         </div>
 
         {relatedVehicles.length > 0 && (
-          <div className="bg-[#0A0A0B] py-14 text-[#F5F5F3]">
-            <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-              <h2 className="text-2xl font-semibold text-[#F5F5F3]">
+          <div className="border-t border-muted/15 bg-surface-alt py-14 text-ink">
+            <div className="w-full px-4 sm:px-8 lg:px-12 xl:px-16">
+              <h2 className="text-2xl font-semibold text-ink">
                 Related Vehicles in the Marketplace
               </h2>
               <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -193,20 +257,20 @@ export function JournalPage() {
       : articles.filter((a) => a.category === activeCat);
 
   return (
-    <div className="bg-[#F5F5F3] text-[#0A0A0B]">
-      <div className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 lg:px-8">
-        <div className="border-b border-[#0A0A0B]/15 pb-8">
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-[#17191C]/70">
+    <div className="bg-canvas text-ink">
+      <div className="w-full px-4 py-12 sm:px-8 lg:px-12 xl:px-16">
+        <div className="border-b border-muted/15 pb-8">
+          <p className="font-mono text-xs font-medium text-ember">
             Editorial Publication
           </p>
-          <h1 className="mt-2 font-editorial text-4xl font-semibold tracking-tight text-[#0A0A0B] sm:text-5xl">
+          <h1 className="mt-2 font-editorial text-4xl font-bold tracking-tight text-ink sm:text-5xl">
             The Supercars.ng Automotive Journal
           </h1>
-          <p className="mt-3 max-w-2xl text-sm text-[#17191C]/80">
+          <p className="mt-3 max-w-2xl text-sm text-muted">
             Nigeria-relevant buying guides, ownership economics, road tests, and luxury market intelligence.
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center gap-1.5 rounded-sm border border-[#0A0A0B]/15 bg-white p-1">
+          <div className="mt-6 flex flex-wrap items-center gap-1.5 rounded-sm border border-muted/15 bg-surface p-1">
             {ARTICLE_CATEGORIES.map((cat) => (
               <button
                 key={cat}
@@ -214,8 +278,8 @@ export function JournalPage() {
                 onClick={() => setActiveCat(cat)}
                 className={`h-9 rounded-sm px-3.5 text-xs font-medium transition-colors whitespace-nowrap ${
                   activeCat === cat
-                    ? 'bg-[#0A0A0B] text-[#F5F5F3]'
-                    : 'text-[#17191C]/75 hover:text-[#0A0A0B]'
+                    ? 'bg-ember text-white'
+                    : 'text-muted hover:text-ink'
                 }`}
               >
                 {cat}
@@ -229,9 +293,9 @@ export function JournalPage() {
             <Link
               key={art.id}
               to={`/journal/${art.slug}`}
-              className="group flex flex-col overflow-hidden rounded-sm border border-[#0A0A0B]/15 bg-white transition-colors hover:border-[#0A0A0B]"
+              className="group flex flex-col overflow-hidden rounded-sm border border-muted/15 bg-surface transition-colors hover:border-ember/50"
             >
-              <div className="aspect-[4/3] w-full overflow-hidden bg-[#17191C]">
+              <div className="aspect-[4/3] w-full overflow-hidden bg-[#111214]">
                 <ResilientImage
                   src={art.featuredImageUrl}
                   alt={art.title}
@@ -240,18 +304,18 @@ export function JournalPage() {
               </div>
               <div className="flex flex-1 flex-col justify-between p-6">
                 <div>
-                  <p className="text-xs font-medium text-[#17191C]/65">
+                  <p className="text-xs font-medium text-ember">
                     {art.category}
                     {art.seriesName ? ` · ${art.seriesName}` : ''}
                   </p>
-                  <h2 className="mt-2 font-editorial text-2xl font-semibold leading-snug text-[#0A0A0B] group-hover:underline">
+                  <h2 className="mt-2 font-editorial text-2xl font-semibold leading-snug text-ink group-hover:underline">
                     {art.title}
                   </h2>
-                  <p className="mt-2.5 line-clamp-3 text-sm text-[#17191C]/80">
+                  <p className="mt-2.5 line-clamp-3 text-sm text-muted">
                     {art.excerpt}
                   </p>
                 </div>
-                <p className="mt-5 border-t border-[#0A0A0B]/10 pt-3 text-xs text-[#17191C]/65">
+                <p className="mt-5 border-t border-muted/15 pt-3 text-xs text-muted">
                   {art.authorName} · {formatDateDisplay(art.publishedAt)}
                 </p>
               </div>

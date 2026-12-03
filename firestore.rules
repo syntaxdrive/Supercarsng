@@ -30,7 +30,9 @@ service cloud.firestore {
     }
 
     function isBootstrappedAdmin() {
-      return isVerifiedUser() && request.auth.token.email == 'oyasordaniel@gmail.com';
+      return isVerifiedUser()
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() == 'oyasordaniel@gmail.com';
     }
 
     function isAdmin() {
@@ -64,7 +66,7 @@ service cloud.firestore {
         && data.businessName is string && data.businessName.size() >= 2 && data.businessName.size() <= 140
         && isValidSlug(data.slug)
         && data.description is string && data.description.size() >= 10 && data.description.size() <= 2000
-        && (!('coverImageUrl' in data) || (data.coverImageUrl is string && data.coverImageUrl.size() <= 500))
+        && (!('coverImageUrl' in data) || (data.coverImageUrl is string && data.coverImageUrl.size() <= 250000))
         && (!('phone' in data) || (data.phone is string && data.phone.size() <= 40))
         && (!('whatsapp' in data) || (data.whatsapp is string && data.whatsapp.size() <= 40))
         && (!('website' in data) || (data.website is string && data.website.size() <= 300))
@@ -106,9 +108,9 @@ service cloud.firestore {
           'category', 'title', 'slug', 'year', 'price', 'currency', 'priceType', 'mileageKm',
           'condition', 'bodyType', 'transmission', 'fuelType', 'drivetrain', 'engine',
           'horsepower', 'torque', 'zeroTo100', 'topSpeed', 'exteriorColor', 'interiorColor',
-          'description', 'state', 'city', 'imageUrls', 'listingStatus', 'availabilityStatus',
-          'moderationStatus', 'moderationFeedback', 'isFeatured', 'collectionTag',
-          'enquiryCount', 'createdAt', 'updatedAt'
+          'description', 'state', 'city', 'imageUrls', 'walkaroundFrames', 'cabinFrames',
+          'listingStatus', 'availabilityStatus', 'moderationStatus', 'moderationFeedback',
+          'isFeatured', 'collectionTag', 'enquiryCount', 'createdAt', 'updatedAt'
         ])
         && isValidId(data.id)
         && isValidId(data.sellerId)
@@ -123,7 +125,7 @@ service cloud.firestore {
         && (!('generationName' in data) || (data.generationName is string && data.generationName.size() <= 100))
         && (!('variantName' in data) || (data.variantName is string && data.variantName.size() <= 100))
         && data.category in ['Exotic', 'Luxury', 'Executive', 'Performance', 'Luxury SUVs', 'Premium sedans']
-        && data.title is string && data.title.size() >= 5 && data.title.size() <= 160
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 160
         && isValidSlug(data.slug)
         && data.year is number && data.year >= 1960 && data.year <= 2030
         && data.price is number && data.price >= 0
@@ -142,11 +144,13 @@ service cloud.firestore {
         && (!('topSpeed' in data) || (data.topSpeed is string && data.topSpeed.size() <= 40))
         && (!('exteriorColor' in data) || (data.exteriorColor is string && data.exteriorColor.size() <= 60))
         && (!('interiorColor' in data) || (data.interiorColor is string && data.interiorColor.size() <= 60))
-        && data.description is string && data.description.size() >= 20 && data.description.size() <= 4000
+        && data.description is string && data.description.size() >= 10 && data.description.size() <= 5000
         && data.state is string && data.state.size() >= 2 && data.state.size() <= 80
         && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
-        && data.imageUrls is list && data.imageUrls.size() >= 1 && data.imageUrls.size() <= 12
-        && data.imageUrls[0] is string && data.imageUrls[0].size() >= 1 && data.imageUrls[0].size() <= 500
+        && data.imageUrls is list && data.imageUrls.size() >= 1 && data.imageUrls.size() <= 8
+        && data.imageUrls[0] is string && data.imageUrls[0].size() >= 1 && data.imageUrls[0].size() <= 250000
+        && (!('walkaroundFrames' in data) || (data.walkaroundFrames is list && data.walkaroundFrames.size() <= 24))
+        && (!('cabinFrames' in data) || (data.cabinFrames is list && data.cabinFrames.size() <= 12))
         && data.listingStatus in ['draft', 'pending', 'published', 'rejected', 'archived']
         && data.availabilityStatus in ['available', 'reserved', 'sold', 'unavailable']
         && data.moderationStatus in ['pending', 'approved', 'rejected', 'revision_required']
@@ -211,7 +215,7 @@ service cloud.firestore {
         && isValidSlug(data.slug)
         && data.excerpt is string && data.excerpt.size() >= 10 && data.excerpt.size() <= 600
         && data.body is string && data.body.size() >= 50 && data.body.size() <= 15000
-        && data.featuredImageUrl is string && data.featuredImageUrl.size() >= 1 && data.featuredImageUrl.size() <= 500
+        && data.featuredImageUrl is string && data.featuredImageUrl.size() >= 1 && data.featuredImageUrl.size() <= 250000
         && (!('researchDate' in data) || (data.researchDate is string && data.researchDate.size() <= 60))
         && (!('relatedMake' in data) || (data.relatedMake is string && data.relatedMake.size() <= 80))
         && (!('relatedModel' in data) || (data.relatedModel is string && data.relatedModel.size() <= 100))
@@ -384,23 +388,23 @@ service cloud.firestore {
         && isValidListing(incoming())
         && incoming().id == existing().id
         && incoming().sellerId == existing().sellerId
-        && incoming().createdAt == existing().createdAt
         && incoming().updatedAt == request.time
         && (
           isAdmin() ||
           (
             existing().sellerId == request.auth.uid
+            && incoming().createdAt == existing().createdAt
             && existing().listingStatus != 'archived'
             && incoming().isFeatured == existing().isFeatured
             && incoming().moderationStatus == existing().moderationStatus
             && (
               (
                 incoming().listingStatus == existing().listingStatus
-                && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'price', 'priceType', 'availabilityStatus', 'mileageKm', 'description', 'imageUrls', 'sellerWhatsapp', 'updatedAt'])
+                && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'price', 'priceType', 'availabilityStatus', 'mileageKm', 'description', 'imageUrls', 'walkaroundFrames', 'cabinFrames', 'sellerWhatsapp', 'updatedAt'])
               ) || (
                 existing().moderationStatus == 'revision_required'
                 && incoming().listingStatus == 'pending'
-                && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'price', 'priceType', 'availabilityStatus', 'mileageKm', 'description', 'imageUrls', 'sellerWhatsapp', 'listingStatus', 'updatedAt'])
+                && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'price', 'priceType', 'availabilityStatus', 'mileageKm', 'description', 'imageUrls', 'walkaroundFrames', 'cabinFrames', 'sellerWhatsapp', 'listingStatus', 'updatedAt'])
               )
             )
           )

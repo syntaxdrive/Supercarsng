@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Allow: /cars
+Allow: /dealers
+Allow: /discover
+Allow: /journal
+Allow: /sell
+Allow: /about
+Allow: /contact
+
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /dealer/dashboard
+
+Sitemap: https://supercars.ng/sitemap.xml

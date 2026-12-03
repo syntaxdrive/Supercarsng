@@ -19,12 +19,12 @@ export function ResilientImage({
   if (!src || failed) {
     return (
       <div
-        className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#17191C] via-[#101113] to-[#0A0A0B] p-6 text-center"
+        className="flex h-full w-full flex-col items-center justify-center bg-surface-alt p-6 text-center"
         role="img"
         aria-label={alt}
       >
-        <CarFront className="mb-3 h-8 w-8 text-[#B9BDC3]/50" strokeWidth={1.25} />
-        <span className="text-xs font-medium tracking-wide text-[#B9BDC3]">
+        <CarFront className="mb-3 h-8 w-8 text-muted/60" strokeWidth={1.25} />
+        <span className="text-xs font-medium tracking-wide text-muted">
           {fallbackLabel || alt}
         </span>
       </div>
