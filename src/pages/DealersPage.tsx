@@ -71,7 +71,7 @@ export function DealersPage() {
   usePageSeo({
     title: 'Verified Luxury Car Dealerships in Nigeria | Supercars.ng',
     description:
-      'Explore verified exotic and luxury car dealerships across Lagos and Abuja with CAC-reviewed showroom credentials and live NGN inventory.',
+      'Explore verified exotic and luxury car dealerships across Nigeria with CAC-reviewed showroom credentials and live NGN inventory.',
     canonicalPath: '/dealers',
     ogImage: '/og-cover.jpg',
     jsonLd: dealersJsonLd,

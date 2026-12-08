@@ -5,7 +5,7 @@ import { ImageUploader } from '../components/vehicles/ImageUploader';
 import { ResilientImage } from '../components/vehicles/ResilientImage';
 import { Walkaround360Uploader } from '../components/vehicles/Walkaround360Uploader';
 import { useAuth } from '../context/AuthContext';
-import { formatAskingPrice, formatDateDisplay, slugify } from '../lib/format';
+import { formatAskingPrice, formatDateDisplay, NIGERIAN_STATES, slugify } from '../lib/format';
 import { usePageSeo } from '../lib/seo';
 import {
   fetchOwnerDealer,
@@ -485,10 +485,11 @@ export function DealerPortalPage() {
                 onChange={(e) => setRegState(e.target.value)}
                 className="h-11 w-full rounded-sm border border-muted/20 bg-surface-alt px-3.5 text-sm text-ink focus:border-ember focus:outline-none"
               >
-                <option value="Lagos">Lagos</option>
-                <option value="FCT Abuja">FCT Abuja</option>
-                <option value="Rivers">Rivers</option>
-                <option value="Ogun">Ogun</option>
+                {NIGERIAN_STATES.map((st) => (
+                  <option key={st} value={st}>
+                    {st}
+                  </option>
+                ))}
               </select>
             </div>
             <div>
@@ -498,7 +499,7 @@ export function DealerPortalPage() {
                 required
                 value={regCity}
                 onChange={(e) => setRegCity(e.target.value)}
-                placeholder="Victoria Island / Ikoyi / Maitama"
+                placeholder="e.g. Victoria Island, Maitama, GRA Port Harcourt"
                 className="h-11 w-full rounded-sm border border-muted/20 bg-surface-alt px-3.5 text-sm text-ink focus:border-ember focus:outline-none"
               />
             </div>
@@ -1140,10 +1141,11 @@ export function DealerPortalPage() {
               onChange={(e) => setProfState(e.target.value)}
               className="h-11 rounded-sm border border-muted/20 bg-surface-alt px-3.5 text-sm text-ink focus:border-ember focus:outline-none"
             >
-              <option value="Lagos">Lagos</option>
-              <option value="FCT Abuja">FCT Abuja</option>
-              <option value="Rivers">Rivers</option>
-              <option value="Ogun">Ogun</option>
+              {NIGERIAN_STATES.map((st) => (
+                <option key={st} value={st}>
+                  {st}
+                </option>
+              ))}
             </select>
             <input
               type="text"

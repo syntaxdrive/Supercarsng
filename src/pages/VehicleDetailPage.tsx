@@ -2,9 +2,11 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   Bookmark,
+  Check,
   CheckCircle2,
   Flag,
   MessageCircle,
+  Share2,
   ShieldCheck,
 } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
@@ -21,7 +23,7 @@ import {
   formatMileage,
   formatVerificationLabel,
 } from '../lib/format';
-import { getSiteOrigin, resolveAbsoluteSeoUrl, usePageSeo } from '../lib/seo';
+import { buildSocialShareUrls, getSiteOrigin, resolveAbsoluteSeoUrl, usePageSeo } from '../lib/seo';
 import {
   fetchPublishedArticles,
   fetchPublishedListings,
@@ -48,6 +50,7 @@ export function VehicleDetailPage() {
   const [loading, setLoading] = useState(true);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [mediaTab, setMediaTab] = useState<'360' | 'gallery'>('360');
+  const [copiedLink, setCopiedLink] = useState(false);
 
   // Enquiry state
   const [buyerName, setBuyerName] = useState(user?.displayName || '');
@@ -197,6 +200,9 @@ export function VehicleDetailPage() {
     canonicalPath: listing ? `/cars/${listing.slug}` : undefined,
     ogType: 'product',
     ogImage: listing?.imageUrls?.[0],
+    ogImageAlt: listing
+      ? `${listing.year} ${listing.make} ${listing.model} in ${listing.city}, ${listing.state}`
+      : 'Verified vehicle on Supercars.ng',
     noIndex: !loading && !listing,
     jsonLd: vehicleJsonLd,
   });
@@ -299,11 +305,56 @@ export function VehicleDetailPage() {
           <ArrowLeft className="h-4 w-4" />
           Back to Marketplace
         </Link>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          {(() => {
+            const shareUrl = `${getSiteOrigin()}/cars/${listing.slug}`;
+            const shareUrls = buildSocialShareUrls({
+              url: shareUrl,
+              title: `${listing.title} (${listing.city})`,
+              summary: `${formatAskingPrice(listing.price, listing.currency, listing.priceType)} on Supercars.ng`,
+            });
+            return (
+              <>
+                <a
+                  href={shareUrls.whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-sm border border-muted/25 bg-surface px-3 text-xs font-medium text-ink transition-colors hover:border-ember hover:text-ember whitespace-nowrap"
+                >
+                  WhatsApp
+                </a>
+                <a
+                  href={shareUrls.x}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-sm border border-muted/25 bg-surface px-3 text-xs font-medium text-ink transition-colors hover:border-ember hover:text-ember whitespace-nowrap"
+                >
+                  Post on X
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void navigator.clipboard.writeText(shareUrl).then(() => {
+                      setCopiedLink(true);
+                      setTimeout(() => setCopiedLink(false), 2200);
+                    });
+                  }}
+                  className="inline-flex h-10 items-center gap-1.5 rounded-sm border border-muted/25 bg-surface px-3 text-xs font-medium text-ink transition-colors hover:border-ember hover:text-ember whitespace-nowrap"
+                >
+                  {copiedLink ? (
+                    <Check className="h-3.5 w-3.5 text-ember" />
+                  ) : (
+                    <Share2 className="h-3.5 w-3.5" />
+                  )}
+                  {copiedLink ? 'Copied' : 'Copy Link'}
+                </button>
+              </>
+            );
+          })()}
           <button
             type="button"
             onClick={() => void toggleSaveListing(listing.id)}
-            className="inline-flex h-10 items-center gap-2 rounded-sm border border-muted/25 bg-surface px-3.5 text-xs font-medium text-ink hover:border-ember"
+            className="inline-flex h-10 items-center gap-2 rounded-sm border border-muted/25 bg-surface px-3.5 text-xs font-medium text-ink hover:border-ember whitespace-nowrap"
           >
             <Bookmark
               className="h-3.5 w-3.5"
@@ -315,10 +366,10 @@ export function VehicleDetailPage() {
           <button
             type="button"
             onClick={() => setReportOpen(true)}
-            className="inline-flex h-10 items-center gap-1.5 rounded-sm border border-muted/20 px-3 text-xs text-muted hover:border-ember hover:text-ember"
+            className="inline-flex h-10 items-center gap-1.5 rounded-sm border border-muted/20 px-3 text-xs text-muted hover:border-ember hover:text-ember whitespace-nowrap"
           >
             <Flag className="h-3.5 w-3.5" />
-            Report Listing
+            Report
           </button>
         </div>
       </div>

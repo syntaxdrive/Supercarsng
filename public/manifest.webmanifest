@@ -1,0 +1,18 @@
+{
+  "name": "Supercars.ng — Luxury & Exotic Cars in Nigeria",
+  "short_name": "Supercars.ng",
+  "description": "Nigeria's curated luxury and exotic automotive marketplace, marque discovery catalogue, and editorial journal open across all 36 states and FCT.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0b",
+  "theme_color": "#0a0a0b",
+  "lang": "en-NG",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

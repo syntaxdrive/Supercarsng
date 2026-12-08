@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Database, ShieldAlert, ShieldCheck, Star } from 'lucide-react';
+import { AiSocialStudio } from '../components/admin/AiSocialStudio';
 import { ImageUploader } from '../components/vehicles/ImageUploader';
 import { ResilientImage } from '../components/vehicles/ResilientImage';
 import { useAuth } from '../context/AuthContext';
@@ -33,7 +34,7 @@ import type {
 
 export function AdminPage() {
   const { user, loading, authBusy, authError, isAdmin, isConfigured, signInWithGoogle } = useAuth();
-  const [tab, setTab] = useState<'listings' | 'dealers' | 'editorial' | 'reports' | 'audit'>('listings');
+  const [tab, setTab] = useState<'listings' | 'dealers' | 'editorial' | 'social' | 'reports' | 'audit'>('listings');
   const [listingFilter, setListingFilter] = useState<'all' | 'pending' | 'published' | 'other'>('all');
 
   usePageSeo({
@@ -452,7 +453,7 @@ export function AdminPage() {
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-1.5 rounded-sm border border-muted/15 bg-surface p-1">
-        {(['listings', 'dealers', 'editorial', 'reports', 'audit'] as const).map((t) => (
+        {(['listings', 'dealers', 'editorial', 'social', 'reports', 'audit'] as const).map((t) => (
           <button
             key={t}
             type="button"
@@ -461,7 +462,7 @@ export function AdminPage() {
               tab === t ? 'bg-ember text-white' : 'text-muted hover:text-ink'
             }`}
           >
-            {t}
+            {t === 'social' ? 'Social Studio' : t}
             {t === 'listings' && pendingListingsCount > 0 ? ` (${pendingListingsCount} pending)` : ''}
             {t === 'dealers' && pendingDealersCount > 0 ? ` (${pendingDealersCount} pending)` : ''}
           </button>
@@ -947,6 +948,9 @@ export function AdminPage() {
           </div>
         </div>
       )}
+
+      {/* 3B. AI Social Content & Reels Studio Tab */}
+      {tab === 'social' && <AiSocialStudio user={user} listings={listings} />}
 
       {/* 4. Reports & Enquiries Tab */}
       {tab === 'reports' && (

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { ImageUploader } from '../components/vehicles/ImageUploader';
 import { Walkaround360Uploader } from '../components/vehicles/Walkaround360Uploader';
 import { useAuth } from '../context/AuthContext';
-import { slugify } from '../lib/format';
+import { NIGERIAN_STATES, slugify } from '../lib/format';
 import { usePageSeo } from '../lib/seo';
 import { submitVehicleListingForModeration } from '../services/marketplaceService';
 import type { PriceType, VehicleCategory, VehicleCondition } from '../types/supercars';
@@ -41,7 +41,7 @@ export function SellPage() {
   usePageSeo({
     title: 'Sell Your Luxury or Exotic Car in Nigeria | Supercars.ng',
     description:
-      'Submit a private collector vehicle or join Supercars.ng Founding Dealer Onboarding at ₦0 onboarding fee across Lagos and Abuja.',
+      'Submit a private collector vehicle or join Supercars.ng Founding Dealer Onboarding at ₦0 onboarding fee anywhere in Nigeria.',
     canonicalPath: '/sell',
     ogImage: '/og-cover.jpg',
   });
@@ -154,7 +154,7 @@ export function SellPage() {
               Founding Dealership Onboarding (₦0)
             </h2>
             <p className="mt-2 text-sm text-muted">
-              Licensed dealerships in Lagos, Abuja, and nationwide can register at no founding cost, upload CAC documentation, and publish multi-vehicle inventory.
+              Licensed dealerships anywhere in Nigeria can register at no founding cost, upload CAC documentation, and publish multi-vehicle inventory.
             </p>
           </div>
           <Link
@@ -346,12 +346,11 @@ export function SellPage() {
                 onChange={(e) => setState(e.target.value)}
                 className="h-11 w-full rounded-sm border border-muted/20 bg-surface-alt px-3.5 text-sm text-ink focus:border-ember focus:outline-none"
               >
-                <option value="Lagos">Lagos</option>
-                <option value="FCT Abuja">FCT Abuja</option>
-                <option value="Rivers">Rivers</option>
-                <option value="Ogun">Ogun</option>
-                <option value="Enugu">Enugu</option>
-                <option value="Kano">Kano</option>
+                {NIGERIAN_STATES.map((st) => (
+                  <option key={st} value={st}>
+                    {st}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -362,7 +361,7 @@ export function SellPage() {
                 required
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                placeholder="e.g. Ikoyi, Victoria Island, Maitama"
+                placeholder="e.g. Ikoyi, Maitama, GRA Port Harcourt, Enugu"
                 className="h-11 w-full rounded-sm border border-muted/20 bg-surface-alt px-3.5 text-sm text-ink focus:border-ember focus:outline-none"
               />
             </div>

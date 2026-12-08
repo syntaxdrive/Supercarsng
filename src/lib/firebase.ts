@@ -27,6 +27,14 @@ const localConfig = (rawLocalConfig && 'default' in rawLocalConfig
   : rawLocalConfig) as FirebaseAppletConfig | undefined;
 const injectedEnv = typeof __SC_FIREBASE_ENV__ !== 'undefined' ? __SC_FIREBASE_ENV__ : undefined;
 
+const normalizeDatabaseId = (val?: string) => {
+  const cleaned = clean(val);
+  if (!cleaned || cleaned.toLowerCase() === 'default' || cleaned === '(default)') {
+    return '(default)';
+  }
+  return cleaned;
+};
+
 const envProjectId = clean(import.meta.env.VITE_FIREBASE_PROJECT_ID || injectedEnv?.projectId);
 const envConfig: FirebaseAppletConfig = {
   apiKey: clean(import.meta.env.VITE_FIREBASE_API_KEY || injectedEnv?.apiKey),
@@ -41,10 +49,9 @@ const envConfig: FirebaseAppletConfig = {
     import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || injectedEnv?.messagingSenderId
   ),
   appId: clean(import.meta.env.VITE_FIREBASE_APP_ID || injectedEnv?.appId),
-  firestoreDatabaseId:
-    clean(
-      import.meta.env.VITE_FIREBASE_FIRESTORE_DATABASE_ID || injectedEnv?.firestoreDatabaseId
-    ) || '(default)',
+  firestoreDatabaseId: normalizeDatabaseId(
+    import.meta.env.VITE_FIREBASE_FIRESTORE_DATABASE_ID || injectedEnv?.firestoreDatabaseId
+  ),
 };
 
 const firebaseConfig: FirebaseAppletConfig = localConfig || envConfig;
@@ -59,10 +66,11 @@ let authInstance: Auth | null = null;
 
 if (isFirebaseConfigured) {
   try {
+    const resolvedDatabaseId = normalizeDatabaseId(firebaseConfig.firestoreDatabaseId);
     appInstance = initializeApp(firebaseConfig);
     dbInstance =
-      firebaseConfig.firestoreDatabaseId && firebaseConfig.firestoreDatabaseId !== '(default)'
-        ? getFirestore(appInstance, firebaseConfig.firestoreDatabaseId)
+      resolvedDatabaseId !== '(default)'
+        ? getFirestore(appInstance, resolvedDatabaseId)
         : getFirestore(appInstance);
     authInstance = getAuth(appInstance);
   } catch (err) {

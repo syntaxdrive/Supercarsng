@@ -84,7 +84,7 @@ function createSilkRibbonTextures(maxAnisotropy: number): RibbonTextureSet {
   const segments = [
     'SUPERCARS.NG',
     'FINISH LINE SHOWROOM',
-    'LAGOS · ABUJA',
+    'NATIONWIDE NIGERIA',
     'VERIFIED EXOTICS',
   ];
   const slotWidth = width / segments.length;
@@ -657,7 +657,7 @@ export function FinishLineTape() {
         ) : (
           <div className="flex h-full w-full items-center justify-center">
             <div className="w-[108%] -rotate-[1.5deg] border-y-2 border-white/75 bg-ember py-3 text-center font-mono text-xs font-medium tracking-wide text-white">
-              SUPERCARS.NG · FINISH LINE SHOWROOM · LAGOS &amp; ABUJA
+              SUPERCARS.NG · FINISH LINE SHOWROOM · NATIONWIDE NIGERIA
             </div>
           </div>
         )}

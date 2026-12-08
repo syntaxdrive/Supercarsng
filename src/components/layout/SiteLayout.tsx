@@ -3,6 +3,8 @@ import { Menu, Moon, ShieldAlert, Sun, X } from 'lucide-react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
+import { SOCIAL_CHANNELS } from '../../lib/seo';
+import { BrandLogo } from '../common/BrandLogo';
 
 interface SiteLayoutProps {
   children: React.ReactNode;
@@ -38,9 +40,10 @@ export function SiteLayout({ children }: SiteLayoutProps) {
         <div className="flex h-16 w-full items-center justify-between gap-8 px-4 sm:px-8 lg:px-12 xl:px-16">
           <Link
             to="/"
-            className="shrink-0 whitespace-nowrap font-editorial text-base font-bold tracking-[0.06em] text-ink"
+            aria-label="Supercars.ng Home"
+            className="shrink-0 whitespace-nowrap transition-opacity hover:opacity-90"
           >
-            SUPERCARS<span className="text-ember">.</span>NG
+            <BrandLogo variant="lockup" size="sm" />
           </Link>
 
           <nav className="hidden items-center gap-7 md:flex" aria-label="Primary navigation">
@@ -174,16 +177,29 @@ export function SiteLayout({ children }: SiteLayoutProps) {
         <div className="w-full px-4 py-14 sm:px-8 lg:px-12 xl:px-16">
           <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-5">
             <div className="lg:col-span-2">
-              <p className="font-editorial text-sm font-bold tracking-[0.06em] text-ink">
-                SUPERCARS<span className="text-ember">.</span>NG
-              </p>
+              <Link to="/" aria-label="Supercars.ng Home" className="inline-flex">
+                <BrandLogo variant="lockup" size="md" />
+              </Link>
               <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted">
                 The art of exceptional automobiles. Nigeria’s curated automotive marketplace,
-                marque discovery catalogue, and editorial journal across Lagos, Abuja, and beyond.
+                marque discovery catalogue, and editorial journal open to verified dealers and collectors nationwide.
               </p>
               <p className="mt-4 text-xs text-muted/80">
                 Direct buyer-to-seller connections. Verification records reflect completed checks only.
               </p>
+              <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+                {SOCIAL_CHANNELS.map((social) => (
+                  <a
+                    key={social.name}
+                    href={social.url}
+                    target="_blank"
+                    rel="me noopener noreferrer"
+                    className="font-medium text-ink transition-colors hover:text-ember"
+                  >
+                    {social.name}
+                  </a>
+                ))}
+              </div>
             </div>
 
             <div>
@@ -245,6 +261,11 @@ export function SiteLayout({ children }: SiteLayoutProps) {
                   </Link>
                 </li>
                 <li>
+                  <Link to="/about#brand-kit" className="hover:text-ember">
+                    Official Logo &amp; Brand Kit
+                  </Link>
+                </li>
+                <li>
                   <Link to="/contact" className="hover:text-ember">
                     Contact &amp; Concierge
                   </Link>
@@ -285,7 +306,7 @@ export function SiteLayout({ children }: SiteLayoutProps) {
 
           <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-muted/15 pt-6 text-xs text-muted/80 sm:flex-row sm:items-center">
             <p>© 2026 Supercars.ng. All rights reserved.</p>
-            <p>Lagos · Abuja · Nationwide Nigeria</p>
+            <p>Nationwide Nigeria · All 36 States &amp; FCT</p>
           </div>
         </div>
       </footer>

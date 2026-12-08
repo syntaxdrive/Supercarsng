@@ -90,7 +90,7 @@ export function DiscoverPage() {
     if (make && currentMake) {
       return {
         title: `${currentMake.name} Models & Listings in Nigeria | Supercars.ng`,
-        description: `Explore ${currentMake.name} flagship models, specs (${currentMake.featuredMakesLine}), and verified listings in Lagos and Abuja.`,
+        description: `Explore ${currentMake.name} flagship models, specs (${currentMake.featuredMakesLine}), and verified listings across Nigeria.`,
         canonicalPath: `/discover/${currentMake.slug}`,
         ogImage: modelsForMake[0]?.heroImage || '/og-cover.jpg',
         noIndex: false,

@@ -143,14 +143,14 @@ export function MarketplacePage() {
     title: make
       ? `${make} for Sale in Nigeria | Supercars.ng`
       : category
-      ? `${category} Cars in Lagos & Abuja | Supercars.ng`
+      ? `${category} Cars in Nigeria | Supercars.ng`
       : 'Luxury & Exotic Cars for Sale in Nigeria | Supercars.ng',
     description:
-      'Browse verified luxury, exotic, and executive automobiles for sale in Lagos and Abuja with transparent NGN asking prices and inspection records.',
+      'Browse verified luxury, exotic, and executive automobiles for sale across Nigeria with transparent NGN asking prices and inspection records.',
     canonicalPath: '/cars',
     ogImage: '/og-cover.jpg',
     keywords:
-      'buy luxury cars Nigeria, exotic cars for sale Lagos, Abuja supercars inventory, Mercedes G63 price Nigeria, Porsche 911 Lagos',
+      'buy luxury cars Nigeria, exotic cars for sale Nigeria, supercars Nigeria inventory, Mercedes G63 price Nigeria, Porsche 911 Nigeria',
     jsonLd: marketplaceJsonLd,
   });
 
@@ -173,7 +173,7 @@ export function MarketplacePage() {
     <div className="w-full px-4 py-12 sm:px-8 lg:px-12 xl:px-16">
       <div className="border-b border-muted/15 pb-8">
         <p className="font-mono text-xs font-medium text-ember">
-          Inventory · Lagos &amp; Abuja
+          Inventory · Nationwide Nigeria
         </p>
         <div className="mt-2 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <h1 className="text-4xl font-bold tracking-tight text-ink">

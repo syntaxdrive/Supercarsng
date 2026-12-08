@@ -4,7 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ResilientImage } from '../components/vehicles/ResilientImage';
 import { VehicleCard } from '../components/vehicles/VehicleCard';
 import { formatDateDisplay } from '../lib/format';
-import { getSiteOrigin, resolveAbsoluteSeoUrl, usePageSeo } from '../lib/seo';
+import { buildSocialShareUrls, getSiteOrigin, resolveAbsoluteSeoUrl, usePageSeo } from '../lib/seo';
 import { fetchPublishedArticles, fetchPublishedListings } from '../services/marketplaceService';
 import type { Article, ArticleCategory, VehicleListing } from '../types/supercars';
 
@@ -53,12 +53,28 @@ export function JournalPage() {
     const origin = getSiteOrigin();
     if (slug && currentArticle) {
       const articleUrl = `${origin}/journal/${currentArticle.slug}`;
+      const toIso = (val: unknown): string | undefined => {
+        if (!val) return undefined;
+        if (typeof val === 'string') return val;
+        if (
+          typeof val === 'object' &&
+          val !== null &&
+          'toDate' in val &&
+          typeof (val as { toDate: () => Date }).toDate === 'function'
+        ) {
+          return (val as { toDate: () => Date }).toDate().toISOString();
+        }
+        return undefined;
+      };
       return {
         title: `${currentArticle.title} | Supercars.ng Journal`,
         description: currentArticle.excerpt,
         canonicalPath: `/journal/${currentArticle.slug}`,
         ogType: 'article' as const,
         ogImage: currentArticle.featuredImageUrl,
+        ogImageAlt: currentArticle.title,
+        publishedTime: toIso(currentArticle.publishedAt),
+        modifiedTime: toIso(currentArticle.updatedAt || currentArticle.publishedAt),
         noIndex: false,
         jsonLd: [
           {
@@ -163,14 +179,44 @@ export function JournalPage() {
               <ArrowLeft className="h-4 w-4" />
               Supercars.ng Journal
             </Link>
-            <button
-              type="button"
-              onClick={handleShare}
-              className="inline-flex h-9 items-center gap-1.5 rounded-sm border border-muted/25 bg-surface px-3 text-xs font-medium text-ink transition-colors hover:border-ember hover:text-ember"
-            >
-              {copied ? <Check className="h-3.5 w-3.5 text-ember" /> : <Share2 className="h-3.5 w-3.5" />}
-              {copied ? 'Link Copied' : 'Share Article'}
-            </button>
+            <div className="flex flex-wrap items-center gap-2">
+              {(() => {
+                const articleUrl = `${getSiteOrigin()}/journal/${currentArticle.slug}`;
+                const shareUrls = buildSocialShareUrls({
+                  url: articleUrl,
+                  title: currentArticle.title,
+                  summary: currentArticle.excerpt,
+                });
+                return (
+                  <>
+                    <a
+                      href={shareUrls.whatsapp}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-9 items-center rounded-sm border border-muted/25 bg-surface px-3 text-xs font-medium text-ink transition-colors hover:border-ember hover:text-ember whitespace-nowrap"
+                    >
+                      WhatsApp
+                    </a>
+                    <a
+                      href={shareUrls.x}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex h-9 items-center rounded-sm border border-muted/25 bg-surface px-3 text-xs font-medium text-ink transition-colors hover:border-ember hover:text-ember whitespace-nowrap"
+                    >
+                      Post on X
+                    </a>
+                  </>
+                );
+              })()}
+              <button
+                type="button"
+                onClick={handleShare}
+                className="inline-flex h-9 items-center gap-1.5 rounded-sm border border-muted/25 bg-surface px-3 text-xs font-medium text-ink transition-colors hover:border-ember hover:text-ember whitespace-nowrap"
+              >
+                {copied ? <Check className="h-3.5 w-3.5 text-ember" /> : <Share2 className="h-3.5 w-3.5" />}
+                {copied ? 'Link Copied' : 'Copy Link'}
+              </button>
+            </div>
           </div>
 
           <header className="mt-8 border-b border-muted/15 pb-8">

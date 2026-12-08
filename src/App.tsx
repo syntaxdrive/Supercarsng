@@ -1,4 +1,5 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { useLayoutEffect } from 'react';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from './components/layout/ErrorBoundary';
 import { SiteLayout } from './components/layout/SiteLayout';
 import { AuthProvider } from './context/AuthContext';
@@ -16,12 +17,36 @@ import { MarketplacePage } from './pages/MarketplacePage';
 import { SellPage } from './pages/SellPage';
 import { VehicleDetailPage } from './pages/VehicleDetailPage';
 
+function ScrollManager() {
+  const { pathname, search, hash } = useLocation();
+
+  useLayoutEffect(() => {
+    if (hash) {
+      const targetId = hash.slice(1);
+      const timer = window.setTimeout(() => {
+        const el = document.getElementById(targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 60);
+      return () => window.clearTimeout(timer);
+    }
+
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+  }, [pathname, search, hash]);
+
+  return null;
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
       <ThemeProvider>
         <AuthProvider>
           <BrowserRouter>
+            <ScrollManager />
             <SiteLayout>
               <Routes>
                 <Route path="/" element={<HomePage />} />

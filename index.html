@@ -4,25 +4,39 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Supercars.ng — Luxury &amp; Exotic Cars in Nigeria</title>
-    <meta name="description" content="Discover verified exotic, luxury, and executive automobiles across Lagos and Abuja. Browse NGN listings, trusted dealerships, and Nigeria car guides." />
-    <meta name="keywords" content="supercars Nigeria, luxury cars Lagos, exotic cars Abuja, Porsche 911 Nigeria, Mercedes G63 Lagos, Range Rover SV Abuja, verified car dealers Nigeria" />
+    <meta name="description" content="Discover verified exotic, luxury, and executive automobiles across Nigeria. Browse NGN listings, trusted dealerships nationwide, and Nigerian car guides." />
+    <meta name="keywords" content="supercars Nigeria, luxury cars Nigeria, exotic cars Lagos, Abuja supercars, Port Harcourt luxury cars, Porsche 911 Nigeria, Mercedes G63 Nigeria, verified car dealers Nigeria" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="author" content="Supercars.ng" />
+    <meta name="application-name" content="Supercars.ng" />
     <meta name="theme-color" content="#0a0a0b" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="canonical" href="https://supercars.ng/" />
+    <link rel="alternate" hreflang="en-ng" href="https://supercars.ng/" />
+    <link rel="alternate" hreflang="x-default" href="https://supercars.ng/" />
 
     <meta property="og:site_name" content="Supercars.ng" />
     <meta property="og:locale" content="en_NG" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://supercars.ng/" />
     <meta property="og:title" content="Supercars.ng — Luxury &amp; Exotic Cars in Nigeria" />
-    <meta property="og:description" content="Discover verified exotic, luxury, and executive automobiles across Lagos and Abuja. Browse NGN listings, trusted dealerships, and Nigeria car guides." />
+    <meta property="og:description" content="Discover verified exotic, luxury, and executive automobiles across Nigeria. Browse NGN listings, trusted dealerships nationwide, and Nigerian car guides." />
     <meta property="og:image" content="https://supercars.ng/og-cover.jpg" />
-    <meta property="og:image:alt" content="Obsidian Porsche 911 GT3 showcased on Supercars.ng in Ikoyi, Lagos" />
+    <meta property="og:image:secure_url" content="https://supercars.ng/og-cover.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1376" />
+    <meta property="og:image:height" content="768" />
+    <meta property="og:image:alt" content="Obsidian Porsche 911 GT3 showcased on Supercars.ng in Nigeria" />
 
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@supercarsng" />
+    <meta name="twitter:creator" content="@supercarsng" />
     <meta name="twitter:title" content="Supercars.ng — Luxury &amp; Exotic Cars in Nigeria" />
-    <meta name="twitter:description" content="Discover verified exotic, luxury, and executive automobiles across Lagos and Abuja. Browse NGN listings, trusted dealerships, and Nigeria car guides." />
+    <meta name="twitter:description" content="Discover verified exotic, luxury, and executive automobiles across Nigeria. Browse NGN listings, trusted dealerships nationwide, and Nigerian car guides." />
     <meta name="twitter:image" content="https://supercars.ng/og-cover.jpg" />
+    <meta name="twitter:image:alt" content="Obsidian Porsche 911 GT3 showcased on Supercars.ng in Nigeria" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -33,19 +47,54 @@
         "@graph": [
           {
             "@type": "Organization",
+            "@id": "https://supercars.ng/#organization",
+            "name": "Supercars.ng",
+            "alternateName": "Supercars Nigeria",
+            "url": "https://supercars.ng",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://supercars.ng/favicon.svg"
+            },
+            "image": "https://supercars.ng/og-cover.jpg",
+            "description": "Nigeria-focused luxury and exotic automotive marketplace, marque discovery catalogue, and editorial journal.",
+            "sameAs": [
+              "https://youtube.com/@supercarsng",
+              "https://www.facebook.com/profile.php?id=61597517662861",
+              "https://www.instagram.com/supercarzng",
+              "https://x.com/supercarsng",
+              "https://www.tiktok.com/@supercarsng"
+            ],
+            "areaServed": [
+              { "@type": "Country", "name": "Nigeria" },
+              { "@type": "City", "name": "Lagos" },
+              { "@type": "City", "name": "Abuja" },
+              { "@type": "City", "name": "Port Harcourt" },
+              { "@type": "City", "name": "Enugu" },
+              { "@type": "City", "name": "Kano" }
+            ]
+          },
+          {
+            "@type": "AutoDealer",
+            "@id": "https://supercars.ng/#autodealer",
             "name": "Supercars.ng",
             "url": "https://supercars.ng",
-            "logo": "https://supercars.ng/og-cover.jpg",
-            "description": "Nigeria-focused luxury and exotic automotive marketplace, marque discovery catalogue, and editorial journal.",
-            "areaServed": {
-              "@type": "Country",
-              "name": "Nigeria"
-            }
+            "image": "https://supercars.ng/og-cover.jpg",
+            "priceRange": "₦₦₦₦",
+            "currenciesAccepted": "NGN, USD",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Nigeria",
+              "addressCountry": "NG"
+            },
+            "areaServed": ["Nigeria", "Lagos", "Abuja", "Port Harcourt", "Enugu", "Kano", "Ibadan"]
           },
           {
             "@type": "WebSite",
+            "@id": "https://supercars.ng/#website",
             "name": "Supercars.ng",
             "url": "https://supercars.ng",
+            "publisher": { "@id": "https://supercars.ng/#organization" },
+            "inLanguage": "en-NG",
             "potentialAction": {
               "@type": "SearchAction",
               "target": "https://supercars.ng/cars?q={search_term_string}",

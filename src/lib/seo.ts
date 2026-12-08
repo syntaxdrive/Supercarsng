@@ -6,13 +6,31 @@ export interface PageSeoOptions {
   canonicalPath?: string;
   ogType?: 'website' | 'article' | 'product';
   ogImage?: string;
+  ogImageAlt?: string;
+  publishedTime?: string;
+  modifiedTime?: string;
   noIndex?: boolean;
   keywords?: string;
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
+export const SOCIAL_CHANNELS = [
+  { name: 'YouTube', handle: '@supercarsng', url: 'https://youtube.com/@supercarsng' },
+  {
+    name: 'Facebook',
+    handle: 'Supercars.ng',
+    url: 'https://www.facebook.com/profile.php?id=61597517662861',
+  },
+  { name: 'Instagram', handle: '@supercarzng', url: 'https://www.instagram.com/supercarzng' },
+  { name: 'X', handle: '@supercarsng', url: 'https://x.com/supercarsng' },
+  { name: 'TikTok', handle: '@supercarsng', url: 'https://www.tiktok.com/@supercarsng' },
+] as const;
+
+export const ORGANIZATION_SAME_AS = SOCIAL_CHANNELS.map((c) => c.url);
+
 const DEFAULT_SITE_URL = 'https://supercars.ng';
 const DEFAULT_OG_IMAGE = '/og-cover.jpg';
+const DEFAULT_OG_ALT = 'Supercars.ng — Luxury and Exotic Automobiles in Nigeria';
 
 export function clampSeoText(text: string, maxLength: number): string {
   const clean = text.replace(/\s+/g, ' ').trim();
@@ -54,6 +72,20 @@ export function buildCanonicalUrl(canonicalPath?: string): string {
   return `${origin}${normalized}`;
 }
 
+export function buildSocialShareUrls(params: { url: string; title: string; summary?: string }) {
+  const encodedUrl = encodeURIComponent(params.url);
+  const shareText = params.summary
+    ? `${params.title} — ${clampSeoText(params.summary, 110)}`
+    : params.title;
+  const encodedText = encodeURIComponent(shareText);
+
+  return {
+    whatsapp: `https://wa.me/?text=${encodeURIComponent(`${shareText}\n${params.url}`)}`,
+    x: `https://twitter.com/intent/tweet?text=${encodedText}&url=${encodedUrl}&via=supercarsng`,
+    facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
+  };
+}
+
 function upsertMetaTag(attr: 'name' | 'property', key: string, content: string): void {
   if (typeof document === 'undefined') return;
   let el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
@@ -65,12 +97,22 @@ function upsertMetaTag(attr: 'name' | 'property', key: string, content: string):
   el.setAttribute('content', content);
 }
 
-function upsertCanonicalLink(href: string): void {
+function removeMetaTag(attr: 'name' | 'property', key: string): void {
   if (typeof document === 'undefined') return;
-  let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  const el = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
+  if (el) el.remove();
+}
+
+function upsertLinkRel(rel: string, href: string, hreflang?: string): void {
+  if (typeof document === 'undefined') return;
+  const selector = hreflang
+    ? `link[rel="${rel}"][hreflang="${hreflang}"]`
+    : `link[rel="${rel}"]`;
+  let link = document.head.querySelector<HTMLLinkElement>(selector);
   if (!link) {
     link = document.createElement('link');
-    link.setAttribute('rel', 'canonical');
+    link.setAttribute('rel', rel);
+    if (hreflang) link.setAttribute('hreflang', hreflang);
     document.head.appendChild(link);
   }
   link.setAttribute('href', href);
@@ -121,9 +163,10 @@ export function usePageSeo(options: PageSeoOptions): void {
     const pageDescription = clampSeoText(options.description, 160);
     const canonicalUrl = buildCanonicalUrl(options.canonicalPath);
     const imageUrl = resolveAbsoluteSeoUrl(options.ogImage);
+    const imageAlt = options.ogImageAlt || pageTitle || DEFAULT_OG_ALT;
     const robotsValue = options.noIndex
       ? 'noindex, nofollow'
-      : 'index, follow, max-image-preview:large, max-snippet:-1';
+      : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
     document.title = pageTitle;
     upsertMetaTag('name', 'description', pageDescription);
@@ -132,7 +175,11 @@ export function usePageSeo(options: PageSeoOptions): void {
       upsertMetaTag('name', 'keywords', options.keywords);
     }
 
-    upsertCanonicalLink(canonicalUrl);
+    upsertLinkRel('canonical', canonicalUrl);
+    if (!options.noIndex) {
+      upsertLinkRel('alternate', canonicalUrl, 'en-ng');
+      upsertLinkRel('alternate', canonicalUrl, 'x-default');
+    }
 
     upsertMetaTag('property', 'og:site_name', 'Supercars.ng');
     upsertMetaTag('property', 'og:locale', 'en_NG');
@@ -141,11 +188,26 @@ export function usePageSeo(options: PageSeoOptions): void {
     upsertMetaTag('property', 'og:description', pageDescription);
     upsertMetaTag('property', 'og:url', canonicalUrl);
     upsertMetaTag('property', 'og:image', imageUrl);
+    upsertMetaTag('property', 'og:image:secure_url', imageUrl);
+    upsertMetaTag('property', 'og:image:alt', imageAlt);
+
+    if (options.ogType === 'article' && options.publishedTime) {
+      upsertMetaTag('property', 'article:published_time', options.publishedTime);
+      if (options.modifiedTime) {
+        upsertMetaTag('property', 'article:modified_time', options.modifiedTime);
+      }
+    } else {
+      removeMetaTag('property', 'article:published_time');
+      removeMetaTag('property', 'article:modified_time');
+    }
 
     upsertMetaTag('name', 'twitter:card', 'summary_large_image');
+    upsertMetaTag('name', 'twitter:site', '@supercarsng');
+    upsertMetaTag('name', 'twitter:creator', '@supercarsng');
     upsertMetaTag('name', 'twitter:title', pageTitle);
     upsertMetaTag('name', 'twitter:description', pageDescription);
     upsertMetaTag('name', 'twitter:image', imageUrl);
+    upsertMetaTag('name', 'twitter:image:alt', imageAlt);
 
     if (serializedJsonLd) {
       try {
@@ -162,6 +224,9 @@ export function usePageSeo(options: PageSeoOptions): void {
     options.canonicalPath,
     options.ogType,
     options.ogImage,
+    options.ogImageAlt,
+    options.publishedTime,
+    options.modifiedTime,
     options.noIndex,
     options.keywords,
     serializedJsonLd,

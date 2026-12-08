@@ -7,7 +7,7 @@ import { ShowroomOrbitViewer } from '../components/vehicles/ShowroomOrbitViewer'
 import { VehicleCard } from '../components/vehicles/VehicleCard';
 import { CATALOGUE_MANUFACTURERS } from '../data/catalogue';
 import { formatDateDisplay } from '../lib/format';
-import { getSiteOrigin, resolveAbsoluteSeoUrl, usePageSeo } from '../lib/seo';
+import { ORGANIZATION_SAME_AS, getSiteOrigin, resolveAbsoluteSeoUrl, usePageSeo } from '../lib/seo';
 import {
   fetchPublishedArticles,
   fetchPublishedListings,
@@ -73,16 +73,43 @@ export function HomePage() {
     return [
       {
         '@type': 'Organization',
+        '@id': `${origin}/#organization`,
         name: 'Supercars.ng',
+        alternateName: 'Supercars Nigeria',
         url: origin,
-        logo: resolveAbsoluteSeoUrl('/og-cover.jpg'),
+        logo: {
+          '@type': 'ImageObject',
+          url: resolveAbsoluteSeoUrl('/favicon.svg'),
+        },
+        image: resolveAbsoluteSeoUrl('/og-cover.jpg'),
         description:
           'Nigeria-focused luxury and exotic automotive marketplace, marque discovery catalogue, and editorial journal.',
+        sameAs: ORGANIZATION_SAME_AS,
+        areaServed: [
+          { '@type': 'Country', name: 'Nigeria' },
+          { '@type': 'City', name: 'Lagos' },
+          { '@type': 'City', name: 'Abuja' },
+          { '@type': 'City', name: 'Port Harcourt' },
+          { '@type': 'City', name: 'Enugu' },
+          { '@type': 'City', name: 'Kano' },
+        ],
+      },
+      {
+        '@type': 'AutoDealer',
+        '@id': `${origin}/#autodealer`,
+        name: 'Supercars.ng',
+        url: origin,
+        image: resolveAbsoluteSeoUrl('/og-cover.jpg'),
+        priceRange: '₦₦₦₦',
+        currenciesAccepted: 'NGN, USD',
+        areaServed: ['Nigeria', 'Lagos', 'Abuja', 'Port Harcourt', 'Enugu', 'Kano', 'Ibadan'],
       },
       {
         '@type': 'WebSite',
+        '@id': `${origin}/#website`,
         name: 'Supercars.ng',
         url: origin,
+        inLanguage: 'en-NG',
         potentialAction: {
           '@type': 'SearchAction',
           target: `${origin}/cars?q={search_term_string}`,
@@ -105,11 +132,12 @@ export function HomePage() {
   usePageSeo({
     title: 'Supercars.ng — Luxury & Exotic Cars in Nigeria',
     description:
-      'Discover verified exotic, luxury, and executive automobiles across Lagos and Abuja. Browse NGN listings, trusted dealerships, and Nigeria car guides.',
+      'Discover verified exotic, luxury, and executive automobiles across Nigeria. Browse NGN listings, trusted dealerships nationwide, and Nigerian car guides.',
     canonicalPath: '/',
     ogImage: '/og-cover.jpg',
+    ogImageAlt: 'Obsidian Porsche 911 GT3 showcased on Supercars.ng in Nigeria',
     keywords:
-      'supercars Nigeria, luxury cars Lagos, exotic cars Abuja, Porsche 911 Nigeria, Mercedes G63 Lagos, Range Rover SV Abuja, verified car dealers Nigeria',
+      'supercars Nigeria, luxury cars Nigeria, exotic cars Lagos, Abuja supercars, Port Harcourt luxury cars, Porsche 911 Nigeria, Mercedes G63 Nigeria, verified car dealers Nigeria',
     jsonLd: homeJsonLd,
   });
 
@@ -139,7 +167,7 @@ export function HomePage() {
         <div className="relative grid w-full grid-cols-1 items-stretch lg:grid-cols-12">
           <div className="z-10 flex flex-col justify-center px-4 py-14 sm:px-8 lg:col-span-5 lg:py-20 lg:pl-12 lg:pr-8 xl:pl-16">
             <p className="font-mono text-xs font-medium text-ember">
-              Lagos &amp; Abuja · Verified Inventory
+              Nigeria · Nationwide Verified Inventory
             </p>
             <h1 className="mt-4 max-w-xl text-balance text-4xl font-bold leading-[1.04] tracking-tight text-ink sm:text-5xl lg:text-[3.5rem]">
               The art of exceptional automobiles.
@@ -442,7 +470,7 @@ export function HomePage() {
                 The Supercars.ng Briefing
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-muted">
-                Receive newly verified arrivals in Lagos and Abuja, Nigerian luxury market reports,
+                Receive newly verified arrivals anywhere in Nigeria, luxury market reports,
                 and independent buying guides.
               </p>
             </div>
